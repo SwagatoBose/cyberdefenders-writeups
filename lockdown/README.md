@@ -134,3 +134,17 @@ Lookup: SHA-256 hash of updatenow.exe on VirusTotal (c25a6673a24d169de1bb399d226
 
 * **Packer Used:** `UPX`
 * **Why it matters:** Attackers use UPX compression/packing to shrink binaries and obscure strings or PE headers against basic static signatures and quick triage before unpacking.
+
+> **Q10:** Threat-intel analysis shows the malware beaconing to its command-and-control host. Which fully qualified domain name (FQDN) does it contact?
+
+Checking the `updatenow.exe` sample (`c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f`) on VirusTotal under network/contacted domains and relations revealed the C2 domain `cp8nl.hyperhost.ua`.
+
+```text
+Lookup: VirusTotal relations / contacted domains for updatenow.exe (c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f)
+Image:  ./10-vt-c2-domain.png
+```
+
+![VirusTotal relations tab showing C2 domain cp8nl.hyperhost.ua](./10-vt-c2-domain.png)
+
+* **C2 FQDN:** `cp8nl.hyperhost.ua`
+* **Why it matters:** Extracting the C2 domain gives SOC and threat-intel teams an actionable indicator to block in DNS/proxy logs, hunt for other hosts contacting `cp8nl.hyperhost.ua`, and pivot to related infrastructure.
