@@ -3,7 +3,7 @@
 ## Overview
 * **Platform:** CyberDefenders
 * **Category:** Network Forensics / Incident Response
-* **Tools Used:** Wireshark, CyberChef, Volatility3, VirusTotal
+* **Tools Used:** Wireshark, Volatility3, VirusTotal
 * **Target Artifact:** PCAP Network Capture
 
 ## Executive Summary
