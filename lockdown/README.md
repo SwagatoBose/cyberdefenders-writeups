@@ -9,6 +9,22 @@
 ## Executive Summary
 An IIS web server experienced high-volume reconnaissance probing followed by targeted exploitation. Network packet analysis identified the scanning source IP, traced the attack chain across the capture, and extracted the key Indicators of Compromise (IoCs).
 
+---
+
+## Indicators of Compromise (IoCs)
+
+| Type | Indicator | Context |
+| :--- | :--- | :--- |
+| **Attacker IP** | `10.0.2.4` | Source of Nmap scans, SMB enumeration, web shell upload, and reverse shell listener |
+| **Target Host IP** | `10.0.2.15` | Compromised Windows IIS web server |
+| **Network Port** | `4443/TCP` | Outbound reverse shell callback port |
+| **Web Shell** | `shell.aspx` | Uploaded via SMB2 to achieve Remote Code Execution on IIS |
+| **Persistence Binary** | `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\updatenow.exe` | Dropped by `w3wp.exe` (PID `4332`) for reboot persistence |
+| **File Hash (SHA-256)** | `c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f` | `updatenow.exe` (UPX-packed AgentTesla sample) |
+| **C2 Domain** | `cp8nl.hyperhost.ua` | Command-and-Control domain contacted by `updatenow.exe` |
+
+---
+
 ### Stage 1: Reconnaissance & Initial Scanning
 
 > **Q1:** After flooding the IIS host with rapid-fire probes, the attacker reveals their origin. Which IP address generated this reconnaissance traffic?
@@ -160,3 +176,12 @@ Lookup: VirusTotal detection summary & threat-intel tags for updatenow.exe (c25a
 
 * **Malware Family:** `AgentTesla`
 * **Why it matters:** Identifying the exact malware family clarifies the attacker's objectives—such as credential theft, keylogging, and data exfiltration—guiding immediate password resets, account audits, and detection rule updates.
+
+---
+
+## Defensive Recommendations & Remediation
+
+* **Restrict SMB Exposure & Share Permissions:** Disable SMBv1/unnecessary SMB exposure, enforce SMB signing, and remove write permissions on network shares mapped to web-accessible directories.
+* **Harden IIS & Web Root Integrity:** Block execution of unauthorized script extensions inside upload/shared directories and monitor web roots (`inetpub\wwwroot`) for newly created `.aspx` files.
+* **Egress Filtering:** Restrict outbound connections from web servers so `w3wp.exe` cannot initiate arbitrary outbound TCP sessions on non-standard ports such as `4443`.
+* **Endpoint & DNS Detections:** Alert on child processes spawned by `w3wp.exe` (MITRE ATT&CK **T1505.003**), file
