@@ -42,3 +42,20 @@ Image:  ./03-smb2-tree-connect.png
 ![Wireshark SMB2 Tree Connect requests showing UNC paths to Documents and IPC$](./03-smb2-tree-connect.png)
 
 * **UNC Paths Accessed:** `\\10.0.2.15\Documents` and `\\10.0.2.15\IPC$` * **Why it matters:** Connecting to `IPC$` enables inter-process communication and remote enumeration of shares and named pipes via RPC, while probing `Documents` shows the attacker checking for accessible file shares on the target host.
+
+
+### Stage 3: Initial Access & Web Shell Deployment
+
+> **Q4:** Inside the share, the attacker plants a web-accessible payload that will grant remote code execution. What is the filename of the malicious file they uploaded?
+
+Right after the SMB2 Tree Connect requests from the attacker (`10.0.2.4`) to the IIS host (`10.0.2.15`), filtering SMB2 traffic revealed `Create Request` and `Write Request` operations creating an `.aspx` file on the share:
+
+```text
+Filter: ip.addr == 10.0.2.4 && smb2
+Image:  ./04-smb2-shell-upload.png
+```
+
+![Wireshark SMB2 Create and Write requests showing shell.aspx](./04-smb2-shell-upload.png)
+
+* **Malicious Filename:** `shell.aspx`
+* **Why it matters:** Writing an `.aspx` web shell into an IIS-accessible directory lets the attacker execute arbitrary system commands on the Windows server through HTTP requests.
