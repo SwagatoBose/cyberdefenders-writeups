@@ -75,3 +75,19 @@ Image:  ./05-tcp-reverse-shell-4443.png
 
 * **Attacker Listening Port:** `4443`
 * **Why it matters:** Attackers frequently use alternative ports like `4443` for reverse shells to blend in or bypass restrictive outbound firewall rules, giving them an interactive shell on the compromised IIS server.
+
+### Stage 5: Memory Forensics & Kernel Context
+
+> **Q6:** Your memory snapshot captures the system’s kernel in situ, providing vital context for the breach. What is the kernel base address in the dump?
+
+In Linux, I ran the Volatility 3 `windows.info` plugin against the memory dump to inspect system and kernel details, locating the kernel base address in the output:
+
+```text
+Command: vol -f <memdump.mem> windows.info
+Image:   ./06-vol3-windows-info.png
+```
+
+![Volatility 3 windows.info output showing kernel base address 0xf80079213000](./06-vol3-windows-info.png)
+
+* **Kernel Base Address:** `0xf80079213000`
+* **Why it matters:** Confirming the kernel base address and OS profile validates that the memory image parsed cleanly and establishes the baseline kernel address space needed to correlate running processes, network connections, and injected code during post-exploitation analysis.
