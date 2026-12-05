@@ -9,7 +9,7 @@
 ## Executive Summary
 An IIS web server experienced high-volume reconnaissance probing followed by targeted exploitation. Network packet analysis identified the scanning source IP, traced the attack chain across the capture, and extracted the key Indicators of Compromise (IoCs).
 
----### Stage 1: Reconnaissance & Initial Scanning
+### Stage 1: Reconnaissance & Initial Scanning
 
 > **Q1:** After flooding the IIS host with rapid-fire probes, the attacker reveals their origin. Which IP address generated this reconnaissance traffic?
 
