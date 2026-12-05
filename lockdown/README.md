@@ -32,10 +32,13 @@ Filtering HTTP traffic from the attacker's IP in Wireshark (`ip.src == <10.0.2.4
 
 > **Q3:** While reviewing the SMB traffic, you observe two consecutive Tree Connect requests that expose the first shares the intruder probes on the IIS host. Which two full UNC paths are accessed?
 
-In Wireshark, I filtered for SMB2 traffic targeting the IIS host (`10.0.2.15`) to inspect consecutive `Tree Connect Request` messages:
+In Wireshark, I filtered for SMB2 traffic from the attacker (`10.0.2.4`) to inspect consecutive `Tree Connect Request` messages targeting the IIS host (`10.0.2.15`):
 
 ```text
 Filter: ip.src == 10.0.2.4 && smb2
 Image:  ./03-smb2-tree-connect.png
+```
 
-* **Why it matters:** Nmap's HTTP library/scripts send `nmaplowercheck<timestamp>` probes to detect custom or non-standard 404 responses during web enumeration, signaling active reconnaissance against the IIS service.
+![Wireshark SMB2 Tree Connect requests showing UNC paths to Documents and IPC$](./03-smb2-tree-connect.png)
+
+* **UNC Paths Accessed:** `\\10.0.2.15\Documents` and `\\10.0.2.15\IPC$` * **Why it matters:** Connecting to `IPC$` enables inter-process communication and remote enumeration of shares and named pipes via RPC, while probing `Documents` shows the attacker checking for accessible file shares on the target host.
