@@ -27,4 +27,15 @@ Filtering HTTP traffic from the attacker's IP in Wireshark (`ip.src == <10.0.2.4
 ![Wireshark HTTP request showing nmaplowercheck and request headers](./02-http-nmap.png)
 
 * **Tool Identified:** **Nmap** (`nmap`)
+
+### Stage 2: SMB Enumeration & Share Access
+
+> **Q3:** While reviewing the SMB traffic, you observe two consecutive Tree Connect requests that expose the first shares the intruder probes on the IIS host. Which two full UNC paths are accessed?
+
+In Wireshark, I filtered for SMB2 traffic targeting the IIS host (`10.0.2.15`) to inspect consecutive `Tree Connect Request` messages:
+
+```text
+Filter: ip.src == 10.0.2.4 && smb2
+Image:  ./03-smb2-tree-connect.png
+
 * **Why it matters:** Nmap's HTTP library/scripts send `nmaplowercheck<timestamp>` probes to detect custom or non-standard 404 responses during web enumeration, signaling active reconnaissance against the IIS service.
