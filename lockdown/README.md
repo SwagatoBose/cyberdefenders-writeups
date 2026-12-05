@@ -91,3 +91,20 @@ Image:   ./06-vol3-windows-info.png
 
 * **Kernel Base Address:** `0xf80079213000`
 * **Why it matters:** Confirming the kernel base address and OS profile validates that the memory image parsed cleanly and establishes the baseline kernel address space needed to correlate running processes, network connections, and injected code during post-exploitation analysis.
+
+
+### Stage 6: Post-Exploitation & Persistence
+
+> **Q7:** A trusted service launches an unfamiliar executable residing outside the usual IIS stack, signalling a persistence implant. What is the final full on-disk path of that executable?
+
+Running Volatility 3's `windows.pstree` plugin against the memory dump showed `w3wp.exe` spawning a suspicious child process whose executable path points to the Windows Startup directory:
+
+```text
+Command: vol -f <memory_dump.mem> windows.pstree
+Image:   ./07-vol3-pstree-updatenow.png
+```
+
+![Volatility 3 windows.pstree output showing w3wp.exe spawning updatenow.exe in Startup](./07-vol3-pstree-updatenow.png)
+
+* **Full On-Disk Path:** `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\updatenow.exe` (spawned by parent process `w3wp.exe`)
+* **Why it matters:** An IIS worker process (`w3wp.exe`) launching a binary placed in the all-users `Startup` folder indicates command execution from the web compromise being used to establish persistence across reboots.
