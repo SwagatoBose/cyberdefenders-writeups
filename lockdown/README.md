@@ -120,3 +120,17 @@ Command: vol -f <memory_dump.mem> windows.pstree
 
 * **Process Name & PID:** `w3wp.exe` (PID `4332`)
 * **Why it matters:** Pinpointing the exact PID of the compromised IIS worker process allows incident responders to isolate its memory space, trace all child processes it spawned, and scope the full blast radius of the web shell execution.
+
+
+### Stage 7: Malware Sample & Packer Analysis
+
+> **Q9:** Static inspection reveals the binary has been packed to hinder analysis. Which packer was used to obfuscate it?
+
+After extracting `updatenow.exe` (or referencing the provided sample) and generating its SHA-256 hash (`c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f`), looking up the sample on VirusTotal identified **UPX** packing.
+
+```text
+Lookup: SHA-256 hash of updatenow.exe on VirusTotal (c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f)
+```
+
+* **Packer Used:** `UPX`
+* **Why it matters:** Attackers use UPX compression/packing to shrink binaries and obscure strings or PE headers against basic static signatures and quick triage before unpacking.
