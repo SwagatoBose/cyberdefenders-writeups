@@ -108,3 +108,15 @@ Image:   ./07-vol3-pstree-updatenow.png
 
 * **Full On-Disk Path:** `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\updatenow.exe` (spawned by parent process `w3wp.exe`)
 * **Why it matters:** An IIS worker process (`w3wp.exe`) launching a binary placed in the all-users `Startup` folder indicates command execution from the web compromise being used to establish persistence across reboots.
+
+
+> **Q8:** The reverse shell’s outbound traffic is handled by a built-in Windows process that also spawns the implanted executable. What is the name of this process, and what PID does it run under?
+
+Reviewing the same `windows.pstree` output (and confirming via `windows.netscan` for the outbound connection to `10.0.2.4:4443`) identifies the IIS worker process `w3wp.exe` running under PID `4332` as the parent of `updatenow.exe` and the handler of the reverse shell session *(see screenshot `./07-vol3-pstree-updatenow.png` above)*.
+
+```text
+Command: vol -f <memory_dump.mem> windows.pstree
+```
+
+* **Process Name & PID:** `w3wp.exe` (PID `4332`)
+* **Why it matters:** Pinpointing the exact PID of the compromised IIS worker process allows incident responders to isolate its memory space, trace all child processes it spawned, and scope the full blast radius of the web shell execution.
