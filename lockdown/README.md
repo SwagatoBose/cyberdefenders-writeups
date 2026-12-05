@@ -148,3 +148,15 @@ Image:  ./10-vt-c2-domain.png
 
 * **C2 FQDN:** `cp8nl.hyperhost.ua`
 * **Why it matters:** Extracting the C2 domain gives SOC and threat-intel teams an actionable indicator to block in DNS/proxy logs, hunt for other hosts contacting `cp8nl.hyperhost.ua`, and pivot to related infrastructure.
+
+
+> **Q11:** Sandbox and threat-intel reports associate that hash with a well-known commodity infostealer/RAT. To which malware family does the final payload belong?
+
+Reviewing the VirusTotal detection names, threat-intelligence tags, and sandbox reports for `updatenow.exe` (`c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f`) attributes the payload to the **AgentTesla** malware family.
+
+```text
+Lookup: VirusTotal detection summary & threat-intel tags for updatenow.exe (c25a6673a24d169de1bb399d226c12cdc666e0fa534149fc9fa7896ee61d406f)
+```
+
+* **Malware Family:** `AgentTesla`
+* **Why it matters:** Identifying the exact malware family clarifies the attacker's objectives—such as credential theft, keylogging, and data exfiltration—guiding immediate password resets, account audits, and detection rule updates.
