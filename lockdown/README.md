@@ -19,3 +19,12 @@ In Wireshark, I navigated to **Statistics -> Conversations** (under the **IPv4**
 
 * **Attacker IP:** `10.0.2.4` generated `6007` packets during rapid-fire probing against the IIS host (`10.0.2.15`).
 * **Why it matters:** A spike in outbound/probe packets from a single source IP toward a web server is a classic indicator of automated reconnaissance or port/directory scanning prior to exploitation.
+
+> **Q2:** The attacker is carrying out targeted enumeration against the HTTP service on the IIS host. Based on the HTTP request headers, which tool is being used?
+
+Filtering HTTP traffic from the attacker's IP in Wireshark (`ip.src == <10.0.2.4> && http`) revealed requests containing `/nmaplowercheck1725847084` along with HTTP request headers associated with Nmap enumeration.
+
+![Wireshark HTTP request showing nmaplowercheck and request headers](./02-http-nmap.png)
+
+* **Tool Identified:** **Nmap** (`nmap`)
+* **Why it matters:** Nmap's HTTP library/scripts send `nmaplowercheck<timestamp>` probes to detect custom or non-standard 404 responses during web enumeration, signaling active reconnaissance against the IIS service.
