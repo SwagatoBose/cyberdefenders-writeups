@@ -59,3 +59,19 @@ Image:  ./04-smb2-shell-upload.png
 
 * **Malicious Filename:** `shell.aspx`
 * **Why it matters:** Writing an `.aspx` web shell into an IIS-accessible directory lets the attacker execute arbitrary system commands on the Windows server through HTTP requests.
+
+### Stage 4: Command Execution & Reverse Shell Callback
+
+> **Q5:** The newly planted shell calls back to the attacker over an uncommon but firewall-friendly port. Which listening port did the attacker use for the reverse shell?
+
+Right after the upload/execution of `shell.aspx`, filtering TCP traffic involving the IIS host (`10.0.2.15`) and the attacker (`10.0.2.4`) revealed an outbound TCP connection initiating a reverse shell callback to port `4443`:
+
+```text
+Filter: ip.addr == 10.0.2.15 && tcp
+Image:  ./05-tcp-reverse-shell-4443.png
+```
+
+![Wireshark TCP stream showing reverse shell callback on port 4443](./05-tcp-reverse-shell-4443.png)
+
+* **Attacker Listening Port:** `4443`
+* **Why it matters:** Attackers frequently use alternative ports like `4443` for reverse shells to blend in or bypass restrictive outbound firewall rules, giving them an interactive shell on the compromised IIS server.
