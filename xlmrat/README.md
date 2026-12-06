@@ -52,3 +52,18 @@ Pivot:    OSINT / WHOIS & ASN lookup for 45.126.209.4
 
 * **Hosting Provider:** `ReliableSite.net` (`ReliableSite.Net LLC` — `AS23470`)
 * **Why it matters:** Attributing the staging server to commercial dedicated/VPS hosting (`AS23470`, `45.126.209.0/24`) confirms the payload was served from leased infrastructure rather than a compromised consumer endpoint, providing an abuse contact (`complaints@reliablesite.net`) for takedown reporting and ASN-level threat hunting.
+
+
+
+### Stage 3: Payload Extraction & Malware SHA-256 Hash
+
+> **Q3:** By analyzing the malicious scripts, two payloads were identified: a loader and a secondary executable. What is the SHA256 of the malware executable?
+
+Inspecting the downloaded script artifacts revealed the embedded loader and secondary executable components, allowing extraction of the malware executable and calculation of its cryptographic hash for threat intelligence lookup.
+
+```text
+Pivot:    Extract secondary executable payload from script artifacts & compute SHA-256 hash
+```
+
+* **Malware Executable SHA-256:** `1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798`
+* **Why it matters:** Hashing the extracted executable provides an exact file-level indicator for VirusTotal/sandbox lookups, EDR/antivirus rule deployment, and historical hash hunting across internal endpoints.
