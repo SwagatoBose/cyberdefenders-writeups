@@ -67,3 +67,49 @@ Pivot:    Extract secondary executable payload from script artifacts & compute S
 
 * **Malware Executable SHA-256:** `1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798`
 * **Why it matters:** Hashing the extracted executable provides an exact file-level indicator for VirusTotal/sandbox lookups, EDR/antivirus rule deployment, and historical hash hunting across internal endpoints.
+
+
+
+### Stage 4: Malware Family Attribution via VirusTotal
+
+> **Q4:** What is the malware family label based on Alibaba?
+
+Searching the SHA-256 hash (`1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798`) on VirusTotal confirmed widespread malicious detections and showed the **Alibaba** engine classifying the sample under the **AsyncRAT** family (`Backdoor:MSIL/AsyncRat`).
+
+```text
+Pivot:    VirusTotal hash lookup for 1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798 -> Alibaba engine detection
+```
+
+* **Malware Family (Alibaba):** `AsyncRAT` (`Backdoor:MSIL/AsyncRat`)
+* **Why it matters:** Confirming the exact malware family links the network artifacts to known **AsyncRAT** behaviors—such as .NET execution, remote command execution, credential/data theft, and C2 beaconing—guiding containment and threat-hunting scope across the environment.
+
+
+### Stage 5: PE Header Compile Timestamp
+
+> **Q5:** What is the PE header compile (Creation Time) timestamp of the malware?
+
+Inspecting the **Details** tab for the **AsyncRAT** sample (`1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798`) on VirusTotal revealed the `TimeDateStamp` value recorded in the Portable Executable (PE) file header.
+
+```text
+Pivot:    VirusTotal hash lookup -> Details tab -> PE Header Creation Time / TimeDateStamp
+```
+
+* **PE Compile Timestamp (Creation Time):** `2023-10-30 15:08`
+* **Why it matters:** Recording the PE compile timestamp establishes when the binary was built, helps correlate samples from the same build campaign or threat actor shift, and highlights whether a timestamp looks legitimate or altered/forged during threat intelligence analysis.
+
+
+### Stage 6: LOLBin Execution & Script Deobfuscation
+
+> **Q6:** Which LOLBin is leveraged for stealthy process execution in this script? Provide the full path.
+
+Following the HTTP stream for the `mdm.jpg` `GET` request in Wireshark and deobfuscating the embedded script revealed the target Living-off-the-Land Binary (`RegSvcs.exe`) used for stealthy execution/injection.
+
+```text
+Pivot:    Follow HTTP stream for mdm.jpg GET request in Wireshark & deobfuscate script
+Image:    ./06-regsvcs-lolbin-deobfuscation.png
+```
+
+![Deobfuscated mdm.jpg script showing RegSvcs.exe path](./06-regsvcs-lolbin-deobfuscation.png)
+
+* **LOLBin Full Path:** `C:\Windows\Microsoft.NET\Framework\v4.0.30319\RegSvcs.exe`
+* **Why it matters:** Abusing a signed Microsoft .NET utility (`RegSvcs.exe`) allows the malware to execute or host code under a trusted binary path and bypass basic allowlisting or filename checks—making `RegSvcs.exe` spawned from unusual parent processes or exhibiting unexpected network connections a strong detection pivot in EDR/Sysmon logs.
