@@ -39,3 +39,16 @@ Image:    ./01-xlm-txt-download-url.png
 
 * **First-Stage Download URL:** `http://45.126.209.4:222/mdm.jpg`
 * **Why it matters:** Capturing the exact staging URL and non-standard port (`222`) lets SOC and threat-intel teams block the hosting infrastructure, search proxy/firewall logs for other hosts fetching `mdm.jpg`, and pivot to the dropped payload.
+
+### Stage 2: Infrastructure Attribution & Hosting Provider
+
+> **Q2:** Which hosting provider owns the associated IP address?
+
+Querying the staging IP address (`45.126.209.4`) via open-source IP intelligence/WHOIS lookup identified the Autonomous System (`AS23470`) and hosting provider owning the netblock.
+
+```text
+Pivot:    OSINT / WHOIS & ASN lookup for 45.126.209.4
+```
+
+* **Hosting Provider:** `ReliableSite.net` (`ReliableSite.Net LLC` — `AS23470`)
+* **Why it matters:** Attributing the staging server to commercial dedicated/VPS hosting (`AS23470`, `45.126.209.0/24`) confirms the payload was served from leased infrastructure rather than a compromised consumer endpoint, providing an abuse contact (`complaints@reliablesite.net`) for takedown reporting and ASN-level threat hunting.
