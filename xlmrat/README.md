@@ -21,6 +21,20 @@ An investigation into suspicious HTTP traffic captured from a compromised Window
 4. **Defense Evasion (`RegSvcs.exe`):** Injected the unpacked **XLMRat** payload into `C:\Windows\Microsoft.NET\Framework\v4.0.30319\RegSvcs.exe` via process hollowing.
 5. **Command & Control:** Established outbound C2 traffic to `[C2_IP:PORT / DOMAIN]`.
 
+## Indicators of Compromise (IoCs)
+
+| Type | Indicator | Context |
+| :--- | :--- | :--- |
+| **URL** | `http://45.126.209.4:222/mdm.jpg` | First-stage payload download URL from `xlm.txt` |
+| **IP / Provider** | `45.126.209.4` (`ReliableSite.net`) | Hosting provider owning the staging IP |
+| **SHA-256** | `1eb7b02e18f67420f42b1d94e74f3b6289d92672a0fb1786c30c03d68e81d798` | Secondary malware executable hash |
+| **Malware Family** | `AsyncRAT` (Alibaba) | Malware family label on VirusTotal |
+| **PE Timestamp** | `2023-10-30 15:08` | Malware PE header compile (Creation Time) |
+| **Binary Path** | `C:\Windows\Microsoft.NET\Framework\v4.0.30319\RegSvcs.exe` | LOLBin referenced in deobfuscated `mdm.jpg` stream |
+| **Dropped Files** | `Conted.vbs`, `Conted.ps1`, `Conted.bat` | Files dropped by the script per VirusTotal |
+
+---
+
 
 ## Investigation Walkthrough
 
