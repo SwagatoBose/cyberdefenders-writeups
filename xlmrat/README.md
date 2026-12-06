@@ -113,3 +113,20 @@ Image:    ./06-regsvcs-lolbin-deobfuscation.png
 
 * **LOLBin Full Path:** `C:\Windows\Microsoft.NET\Framework\v4.0.30319\RegSvcs.exe`
 * **Why it matters:** Abusing a signed Microsoft .NET utility (`RegSvcs.exe`) allows the malware to execute or host code under a trusted binary path and bypass basic allowlisting or filename checks—making `RegSvcs.exe` spawned from unusual parent processes or exhibiting unexpected network connections a strong detection pivot in EDR/Sysmon logs.
+
+
+### Stage 7: Dropped Files Analysis via Exported HTTP Object & VirusTotal
+
+> **Q7:** The script is designed to drop several files. List the names of the files dropped by the script.
+
+Exporting `mdm.jpg` via Wireshark (**File -> Export Objects -> HTTP**) and uploading the file to VirusTotal revealed the files dropped by the script under the **Dropped Files** / **Behavior** details.
+
+```text
+Pivot:    Wireshark (File -> Export Objects -> HTTP) -> export mdm.jpg -> upload to VirusTotal -> Dropped Files
+Image:    ./07-dropped-files-virustotal.png
+```
+
+![VirusTotal dropped files for mdm.jpg showing Conted.vbs, Conted.ps1, and Conted.bat](./07-dropped-files-virustotal.png)
+
+* **Dropped File Names:** `Conted.vbs`, `Conted.ps1`, `Conted.bat`
+* **Why it matters:** Identifying the exact staged script filenames (`Conted.vbs`, `Conted.ps1`, `Conted.bat`) gives defenders concrete artifacts to hunt across temporary/staging directories, script block logs, and EDR file-creation events to trace how the multi-language execution chain advances.
