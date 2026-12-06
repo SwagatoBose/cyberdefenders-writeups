@@ -1,1 +1,41 @@
+# CyberDefenders: XLMRat — Network Forensics & Malware Triage Write-Up
 
+* **Platform:** CyberDefenders
+* **Category:** Network Forensics / Malware Analysis
+* **Tools Used:** Wireshark, CyberChef / Python, VirusTotal
+* **Artifacts Analyzed:** Network Packet Capture (`.pcap`)
+
+---
+
+## Executive Summary
+
+An investigation into suspicious HTTP traffic captured from a compromised Windows host revealed a multi-stage **XLMRat** infection initiated via an obfuscated stager (`xlm.txt`). By reconstructing split strings in the initial HTTP stream, the loader fetched a disguised script payload (`mdm.jpg`) from `http://45.126.209.4:222/mdm.jpg`. Subsequent stages used `#`-character string obfuscation and underscore-delimited hexadecimal arrays to unpack a Windows PE payload in memory, injecting the final **XLMRat** binary into the legitimate Microsoft .NET utility `RegSvcs.exe` before establishing Command-and-Control (C2) communication with `[C2_IP:PORT / DOMAIN]`.
+
+---
+
+## Attack Chain Overview
+
+1. **Initial Stager (`xlm.txt`):** Reconstructed concatenated URL strings pointing to `http://45.126.209.4:222/mdm.jpg`.
+2. **Stage-1 Script Delivery (`mdm.jpg`):** Disguised HTTP payload carrying obfuscated loader logic and secondary stage references (`[STAGE_2_FILENAME]`).
+3. **Deobfuscation & PE Extraction:** Stripped `#` obfuscation characters and converted underscore-delimited hex bytes (`4D_5A...`) into the raw Windows executable (`SHA-256: [PAYLOAD_SHA256]`).
+4. **Defense Evasion (`RegSvcs.exe`):** Injected the unpacked **XLMRat** payload into `C:\Windows\Microsoft.NET\Framework\v4.0.30319\RegSvcs.exe` via process hollowing.
+5. **Command & Control:** Established outbound C2 traffic to `[C2_IP:PORT / DOMAIN]`.
+
+
+## Investigation Walkthrough
+
+### Stage 1: Initial Stager & Download URL
+
+> **Q1:** The attacker successfully executed a command to download the first stage of the malware. What is the URL from which the first malware stage was installed?
+
+Following the HTTP stream for `xlm.txt` in Wireshark and concatenating the split/obfuscated string fragments revealed the download URL for the first malware stage (`mdm.jpg`).
+
+```text
+Pivot:    Follow HTTP stream for xlm.txt in Wireshark & concatenate split strings
+Image:    ./01-xlm-txt-download-url.png
+```
+
+![Wireshark HTTP stream of xlm.txt showing concatenated URL http://45.126.209.4:222/mdm.jpg](./01-xlm-txt-download-url.png)
+
+* **First-Stage Download URL:** `http://45.126.209.4:222/mdm.jpg`
+* **Why it matters:** Capturing the exact staging URL and non-standard port (`222`) lets SOC and threat-intel teams block the hosting infrastructure, search proxy/firewall logs for other hosts fetching `mdm.jpg`, and pivot to the dropped payload.
