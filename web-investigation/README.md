@@ -113,3 +113,20 @@ Image:    ./06-customers-table-stream-1548.png
 
 * **Users Data Table Name:** `customers`
 * **Why it matters:** Confirming exposure of the `customers` table defines customer PII/account impact, guides breach notification and regulatory reporting, and helps determine which user accounts or credentials could be abused next.
+
+
+### Stage 7: Hidden Directory Discovery (`/admin/`)
+
+> **Q7:** The website directories hidden from the public could serve as an unauthorized access point or contain sensitive functionalities not intended for public access. Can you provide the name of the directory discovered by the attacker?
+
+Inspecting frame `88648` in Wireshark (`frame.number == 88648`) for traffic from `111.224.250.131` showed directory enumeration/access activity targeting the `/admin/` directory on the web server.
+
+```text
+Pivot:    Wireshark frame.number == 88648 -> inspect HTTP request/response for discovered path
+Image:    ./07-admin-directory-frame-88648.png
+```
+
+![Wireshark frame 88648 showing discovery and access to the /admin/ directory](./07-admin-directory-frame-88648.png)
+
+* **Discovered Directory:** `/admin/`
+* **Why it matters:** Locating `/admin/` reveals the administrative control surface used for privilege escalation and unauthorized management actions, highlighting the need to restrict admin paths by IP, enforce strong authentication, and monitor HTTP `200`/`302` hits on administrative routes.
