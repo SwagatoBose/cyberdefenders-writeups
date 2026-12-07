@@ -13,6 +13,22 @@ An investigation into abnormal HTTP traffic targeting the **BookWorld** web serv
 
 ---
 
+## Investigation Summary
+
+| Question | Finding | Key Evidence / Pivot |
+| :--- | :--- | :--- |
+| **Q1 — Attacker IP** | `111.224.250.131` | Highest-volume IP with SQLi HTTP traffic (`ip.src == 111.224.250.131 && http`), separating it from SYN scanner `170.40.150.126` |
+| **Q2 — Origin City** | `Shijiazhuang` | GeoIP lookup on `111.224.250.131` (Hebei Province, China) |
+| **Q3 — Vulnerable Script** | `search.php` | SQL injection parameters targeting `search.php` |
+| **Q4 — First SQLi URI** | `/search.php?search=book%20and%201=1;%20--%20-` | Earliest boolean SQLi test (`book and 1=1; -- -`) |
+| **Q5 — DB Enumeration URI** | `/search.php?search=book%27%20UNION%20ALL%20SELECT%20NULL%2CCONCAT%280x7178766271%2CJSON_ARRAYAGG%28CONCAT_WS%280x7a76676a636b%2Cschema_name%29%29%2C0x7176706a71%29%20FROM%20INFORMATION_SCHEMA.SCHEMATA--%20-` | Automated `sqlmap` `UNION ALL SELECT` querying `INFORMATION_SCHEMA.SCHEMATA` |
+| **Q6 — Users Table** | `customers` | HTTP stream `1548` (`tcp.stream eq 1548`) showing tables `admin`, `books`, and `customers` |
+| **Q7 — Hidden Directory** | `/admin/` | Frame `88648` (`frame.number == 88648`) showing `/admin/` discovery |
+| **Q8 — Admin Credentials** | `admin:admin123!` | HTTP `POST` stream to `/admin/login.php` |
+| **Q9 — Uploaded Script** | `NVri2vhp.php` | HTTP stream for `/admin/upload/NVri2vhp.php` (HTTP `500` response) |
+
+---
+
 ## Investigation Walkthrough
 
 
