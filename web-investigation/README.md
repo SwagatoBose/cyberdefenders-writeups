@@ -59,3 +59,21 @@ Pivot:    Wireshark HTTP stream/request URI inspection from 111.224.250.131 -> s
 
 * **Vulnerable PHP Script:** `search.php`
 * **Why it matters:** Pinpointing `search.php` narrows remediation to the exact application endpoint handling unsanitized user input, letting teams apply parameterized queries/prepared statements, review web access logs for `search.php` parameters, and deploy targeted WAF rules.
+
+
+### Stage 4: Initial SQL Injection Probe & Timeline Baseline
+
+> **Q4:** Establishing the timeline of an attack, starting from the initial exploitation attempt, what is the complete request URI of the first SQLi attempt by the attacker?
+
+Filtering chronological HTTP GET requests from `111.224.250.131` to `search.php` in Wireshark isolated the attacker's first boolean-based SQL injection test (`and 1=1; -- -`) used to verify whether the `search` parameter was injectable.
+
+```text
+Pivot:    Wireshark HTTP requests from 111.224.250.131 -> earliest SQLi payload on search.php
+Image:    ./04-first-sqli-request-uri.png
+```
+
+![Wireshark HTTP packet showing the first SQL injection URI targeting search.php](./04-first-sqli-request-uri.png)
+
+* **First SQLi Request URI (Raw):** `/search.php?search=book%20and%201=1;%20--%20-`
+* **Decoded Payload:** `/search.php?search=book and 1=1; -- -`
+* **Why it matters:** Capturing the exact timestamp and raw request URI of the initial `1=1` probe establishes the start of the active exploitation phase (`t0`), allowing SOC analysts to correlate web server access logs, database query logs, and subsequent `UNION SELECT` enumeration attempts.
