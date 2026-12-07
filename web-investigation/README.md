@@ -130,3 +130,21 @@ Image:    ./07-admin-directory-frame-88648.png
 
 * **Discovered Directory:** `/admin/`
 * **Why it matters:** Locating `/admin/` reveals the administrative control surface used for privilege escalation and unauthorized management actions, highlighting the need to restrict admin paths by IP, enforce strong authentication, and monitor HTTP `200`/`302` hits on administrative routes.
+
+
+
+### Stage 8: Compromised Admin Credentials (`admin:admin123!`)
+
+> **Q8:** Knowing which credentials were used allows us to determine the extent of account compromise. What are the credentials used by the attacker for logging in?
+
+Filtering for `HTTP POST` requests from `111.224.250.131` to `/admin/login.php` in Wireshark and following the HTTP stream revealed the plaintext login form submission containing the username `admin` and password `admin123!`.
+
+```text
+Pivot:    Wireshark http.request.method == "POST" && ip.src == 111.224.250.131 -> Follow HTTP Stream on /admin/login.php
+Image:    ./08-admin-login-credentials.png
+```
+
+![Wireshark HTTP POST stream to /admin/login.php showing credentials admin:admin123!](./08-admin-login-credentials.png)
+
+* **Compromised Credentials:** `admin:admin123!`
+* **Why it matters:** Identifying the exact compromised admin account and weak static password confirms unauthorized administrative access, requiring immediate password rotation, session token invalidation, MFA enforcement, and an audit of all subsequent actions executed under the `admin` session.
