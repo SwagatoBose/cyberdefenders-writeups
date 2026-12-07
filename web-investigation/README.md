@@ -148,3 +148,21 @@ Image:    ./08-admin-login-credentials.png
 
 * **Compromised Credentials:** `admin:admin123!`
 * **Why it matters:** Identifying the exact compromised admin account and weak static password confirms unauthorized administrative access, requiring immediate password rotation, session token invalidation, MFA enforcement, and an audit of all subsequent actions executed under the `admin` session.
+
+
+### Stage 9: Malicious Web Shell / Script Upload (`NVri2vhp.php`)
+
+> **Q9:** We need to determine if the attacker gained further access or control of our web server. What's the name of the malicious script uploaded by the attacker?
+
+Following the HTTP stream for the request targeting `/admin/upload/NVri2vhp.php` from `111.224.250.131` in Wireshark identified the uploaded PHP script (`NVri2vhp.php`) and showed an HTTP `500` server response on that request.
+
+```text
+Pivot:    Wireshark HTTP request/stream for /admin/upload/NVri2vhp.php -> inspect filename and HTTP response status (500)
+Image:    ./09-malicious-script-nvri2vhp-php.png
+```
+
+![Wireshark HTTP stream for /admin/upload/NVri2vhp.php showing the uploaded script and HTTP 500 response](./09-malicious-script-nvri2vhp-php.png)
+
+* **Uploaded Malicious Script:** `NVri2vhp.php`
+* **Observed HTTP Status in Stream:** `500`
+* **Why it matters:** Discovering an uploaded PHP file inside `/admin/upload/` indicates attempted web shell or remote command execution staging; even when an HTTP `500` error appears during testing, defenders must quarantine the file, inspect upload directory permissions and PHP error logs, and check for other uploaded payloads or persistence.
