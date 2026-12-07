@@ -77,3 +77,21 @@ Image:    ./04-first-sqli-request-uri.png
 * **First SQLi Request URI (Raw):** `/search.php?search=book%20and%201=1;%20--%20-`
 * **Decoded Payload:** `/search.php?search=book and 1=1; -- -`
 * **Why it matters:** Capturing the exact timestamp and raw request URI of the initial `1=1` probe establishes the start of the active exploitation phase (`t0`), allowing SOC analysts to correlate web server access logs, database query logs, and subsequent `UNION SELECT` enumeration attempts.
+
+
+### Stage 5: Database Schema Enumeration via `UNION SELECT`
+
+> **Q5:** Can you provide the complete request URI that was used to read the web server's available databases?
+
+Filtering Wireshark HTTP requests from `111.224.250.131` for `INFORMATION_SCHEMA` revealed an automated `sqlmap` `UNION ALL SELECT` query enumerating `schema_name` from `INFORMATION_SCHEMA.SCHEMATA`.
+
+```text
+Pivot:    Wireshark HTTP filter http.request.uri contains "INFORMATION_SCHEMA" -> locate schema_name query
+Image:    ./05-database-schema-enumeration.png
+```
+
+![Wireshark HTTP request URI querying INFORMATION_SCHEMA.SCHEMATA to enumerate database schemas](./05-database-schema-enumeration.png)
+
+* **Database Enumeration URI (Raw):** `/search.php?search=book%27%20UNION%20ALL%20SELECT%20NULL%2CCONCAT%280x7178766271%2CJSON_ARRAYAGG%28CONCAT_WS%280x7a76676a636b%2Cschema_name%29%29%2C0x7176706a71%29%20FROM%20INFORMATION_SCHEMA.SCHEMATA--%20-`
+* **Decoded Payload:** `/search.php?search=book' UNION ALL SELECT NULL,CONCAT(0x7178766271,JSON_ARRAYAGG(CONCAT_WS(0x7a76676a636b,schema_name)),0x7176706a71) FROM INFORMATION_SCHEMA.SCHEMATA-- -`
+* **Why it matters:** Observing automated `sqlmap` marker hex strings (`0x7178766271` / `0x7176706a71`) querying `INFORMATION_SCHEMA.SCHEMATA` confirms that the attacker moved beyond probing into full database discovery, signaling the need to audit all exposed schemas for credential or PII exfiltration.
