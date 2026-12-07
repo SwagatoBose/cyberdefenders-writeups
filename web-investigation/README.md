@@ -95,3 +95,21 @@ Image:    ./05-database-schema-enumeration.png
 * **Database Enumeration URI (Raw):** `/search.php?search=book%27%20UNION%20ALL%20SELECT%20NULL%2CCONCAT%280x7178766271%2CJSON_ARRAYAGG%28CONCAT_WS%280x7a76676a636b%2Cschema_name%29%29%2C0x7176706a71%29%20FROM%20INFORMATION_SCHEMA.SCHEMATA--%20-`
 * **Decoded Payload:** `/search.php?search=book' UNION ALL SELECT NULL,CONCAT(0x7178766271,JSON_ARRAYAGG(CONCAT_WS(0x7a76676a636b,schema_name)),0x7176706a71) FROM INFORMATION_SCHEMA.SCHEMATA-- -`
 * **Why it matters:** Observing automated `sqlmap` marker hex strings (`0x7178766271` / `0x7176706a71`) querying `INFORMATION_SCHEMA.SCHEMATA` confirms that the attacker moved beyond probing into full database discovery, signaling the need to audit all exposed schemas for credential or PII exfiltration.
+
+
+
+### Stage 6: User Table Identification (`customers`)
+
+> **Q6:** Assessing the impact of the breach and data access is crucial, including the potential harm to the organization's reputation. What's the table name containing the website users data?
+
+Following HTTP stream `1548` in Wireshark (`tcp.stream eq 1548`) for the table-enumeration traffic from `111.224.250.131` revealed the database tables `admin`, `books`, and `customers`, identifying `customers` as the table storing website user records.
+
+```text
+Pivot:    Wireshark tcp.stream eq 1548 -> inspect HTTP response payload for table names
+Image:    ./06-customers-table-stream-1548.png
+```
+
+![Wireshark stream 1548 showing enumerated database tables including customers](./06-customers-table-stream-1548.png)
+
+* **Users Data Table Name:** `customers`
+* **Why it matters:** Confirming exposure of the `customers` table defines customer PII/account impact, guides breach notification and regulatory reporting, and helps determine which user accounts or credentials could be abused next.
