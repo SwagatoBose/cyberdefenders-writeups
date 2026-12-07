@@ -31,3 +31,17 @@ Image:    ./01-attacker-ip-sqli-traffic.png
 
 * **Attacker IP Address:** `111.224.250.131`
 * **Why it matters:** Separating noisy port-scan background traffic (`170.40.150.126`) from the IP executing actual application-layer exploitation (`111.224.250.131`) prevents false-positive scoping and isolates every subsequent reconnaissance, SQLi, and upload action to a single threat source.
+
+
+### Stage 2: Attacker Geolocation Attribution
+
+> **Q2:** If the geographical origin of an IP address is known to be from a region that has no business or expected traffic with our network, this can be an indicator of a targeted attack. Can you determine the origin city of the attacker?
+
+Performing a GeoIP lookup on the confirmed attacker IP address (`111.224.250.131`) mapped the source infrastructure to **Shijiazhuang** (Hebei Province, China).
+
+```text
+Pivot:    GeoIP lookup for 111.224.250.131
+```
+
+* **Origin City:** `Shijiazhuang`
+* **Why it matters:** Correlating anomalous SQL injection activity with an external geographic region outside expected business traffic strengthens alert confidence, supports geo-fencing or firewall rule tuning, and enriches threat intelligence context for incident reporting.
