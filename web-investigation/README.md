@@ -45,3 +45,17 @@ Pivot:    GeoIP lookup for 111.224.250.131
 
 * **Origin City:** `Shijiazhuang`
 * **Why it matters:** Correlating anomalous SQL injection activity with an external geographic region outside expected business traffic strengthens alert confidence, supports geo-fencing or firewall rule tuning, and enriches threat intelligence context for incident reporting.
+
+
+### Stage 3: Vulnerable Endpoint Identification
+
+> **Q3:** Identifying the exploited script allows security teams to understand exactly which vulnerability was used in the attack. This knowledge is critical for finding the appropriate patch or workaround to close the security gap and prevent future exploitation. Can you provide the vulnerable PHP script name?
+
+Inspecting the HTTP requests from `111.224.250.131` in Wireshark (as seen in the Q1 capture) showed SQL injection probes targeting `search.php` on the BookWorld web server.
+
+```text
+Pivot:    Wireshark HTTP stream/request URI inspection from 111.224.250.131 -> search.php
+```
+
+* **Vulnerable PHP Script:** `search.php`
+* **Why it matters:** Pinpointing `search.php` narrows remediation to the exact application endpoint handling unsanitized user input, letting teams apply parameterized queries/prepared statements, review web access logs for `search.php` parameters, and deploy targeted WAF rules.
